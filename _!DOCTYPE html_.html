@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Fazenda Verde — jogo de agronomia sustentável no navegador" />
+  <title>Fazenda Verde 🌱</title>
+  <link rel="stylesheet" href="CSS.css" />
+  <!-- Google Fonts: Playfair Display para display, Inter para corpo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- =====================================================================
+       OVERLAY DE TUTORIAL
+       Aparece na inicialização; navegado passo a passo pelo jogador
+  ====================================================================== -->
+  <div id="tutorial-overlay" class="overlay" role="dialog" aria-modal="true" aria-label="Tutorial do jogo">
+    <div class="modal tutorial-modal">
+      <div class="tutorial-header">
+        <span class="tutorial-icon" id="tutorial-step-icon">🌱</span>
+        <h2 id="tutorial-title">Bem-vindo à Fazenda Verde!</h2>
+      </div>
+      <p id="tutorial-text" class="tutorial-body"></p>
+      <div class="tutorial-example" id="tutorial-example"></div>
+      <div class="tutorial-nav">
+        <span id="tutorial-counter" class="tutorial-counter"></span>
+        <div class="tutorial-btns">
+          <button id="tutorial-prev" class="btn btn-ghost" onclick="tutorialPrev()">← Anterior</button>
+          <button id="tutorial-next" class="btn btn-primary" onclick="tutorialNext()">Próximo →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       OVERLAY DE PLANTIO — Modal de escolha do método de cultivo
+  ====================================================================== -->
+  <div id="plant-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Escolha o método de plantio">
+    <div class="modal plant-modal">
+      <h2 class="modal-title">🌾 Escolha a Semente</h2>
+      <div id="seed-grid" class="seed-grid"></div>
+      <h3 class="modal-subtitle">⚙️ Método de Plantio</h3>
+      <div class="method-cards">
+        <!-- Rotação de Culturas -->
+        <button class="method-card" id="method-rotation" onclick="selectMethod('rotation')" aria-pressed="false">
+          <span class="method-icon">♻️</span>
+          <strong>Rotação de Culturas</strong>
+          <p>Mantém a saúde do solo a longo prazo. Produtividade padrão.</p>
+          <span class="method-tag green">Sustentável</span>
+        </button>
+        <!-- Plantio Agressivo -->
+        <button class="method-card" id="method-aggressive" onclick="selectMethod('aggressive')" aria-pressed="false">
+          <span class="method-icon">⚡</span>
+          <strong>Plantio Agressivo</strong>
+          <p>+50 % de produção agora, mas reduz drasticamente a saúde do solo.</p>
+          <span class="method-tag red">Degrada o Solo</span>
+        </button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closePlantModal()">Cancelar</button>
+        <button class="btn btn-primary" id="confirm-plant-btn" onclick="confirmPlant()" disabled>Plantar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       OVERLAY DE FERTILIZANTE — Escolha e aplicação
+  ====================================================================== -->
+  <div id="fert-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Aplicar fertilizante">
+    <div class="modal fert-modal">
+      <h2 class="modal-title">🧪 Aplicar Fertilizante</h2>
+      <p class="modal-subtitle">Escolha a qualidade do fertilizante para este terreno.</p>
+      <div class="fert-cards">
+        <!-- Baixa Qualidade (Azul) -->
+        <button class="fert-card fert-low" onclick="selectFertilizer('low')" id="fert-low">
+          <span class="fert-icon">🔵</span>
+          <strong>Básico</strong>
+          <small>Custo: $10</small>
+          <p>+20 % produtividade<br/>−15 pts de saúde do solo</p>
+        </button>
+        <!-- Qualidade Média (Roxo) -->
+        <button class="fert-card fert-mid" onclick="selectFertilizer('mid')" id="fert-mid">
+          <span class="fert-icon">🟣</span>
+          <strong>Composto</strong>
+          <small>Custo: $25</small>
+          <p>+40 % produtividade<br/>−8 pts de saúde do solo</p>
+        </button>
+        <!-- Alta Qualidade (Dourado) -->
+        <button class="fert-card fert-high" onclick="selectFertilizer('high')" id="fert-high">
+          <span class="fert-icon">✨</span>
+          <strong>Orgânico Premium</strong>
+          <small>Custo: $60</small>
+          <p>+70 % produtividade<br/>Solo preservado</p>
+        </button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeFertModal()">Cancelar</button>
+        <button class="btn btn-primary" id="confirm-fert-btn" onclick="confirmFertilizer()" disabled>Aplicar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL DE COLHEITA — Resultado ao colher
+  ====================================================================== -->
+  <div id="harvest-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Resultado da colheita">
+    <div class="modal harvest-result-modal">
+      <div class="harvest-anim" id="harvest-anim">🌾</div>
+      <h2 id="harvest-title">Colheita Realizada!</h2>
+      <p id="harvest-text"></p>
+      <button class="btn btn-primary" onclick="closeHarvestModal()">Ótimo!</button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       TOOLTIP DO TERRENO (posicionado via JS)
+  ====================================================================== -->
+  <div id="cell-tooltip" class="cell-tooltip hidden" role="tooltip" aria-live="polite"></div>
+
+  <!-- =====================================================================
+       ESTRUTURA PRINCIPAL DO JOGO
+  ====================================================================== -->
+  <div id="app">
+
+    <!-- ── CABEÇALHO ────────────────────────────────────────────────── -->
+    <header class="game-header" role="banner">
+      <div class="header-brand">
+        <span class="logo-leaf">🌿</span>
+        <h1 class="game-title">Fazenda Verde</h1>
+      </div>
+      <div class="header-stats" role="status" aria-label="Estatísticas do jogador">
+        <div class="stat-chip">
+          <span class="stat-label">💰 Dinheiro</span>
+          <strong id="stat-money">$500</strong>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-label">📅 Dia</span>
+          <strong id="stat-day">1</strong>
+        </div>
+        <div class="stat-chip season-chip">
+          <span class="stat-label">🌤 Estação</span>
+          <strong id="stat-season">Primavera</strong>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-label">🌡 Evento</span>
+          <strong id="stat-weather">—</strong>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-advance" id="advance-day-btn" onclick="advanceDay()" title="Avançar um dia na fazenda">
+          ⏩ Avançar Dia
+        </button>
+        <button class="btn btn-ghost btn-sm" onclick="openTutorial()" title="Abrir tutorial">❓ Tutorial</button>
+      </div>
+    </header>
+
+    <!-- ── CORPO PRINCIPAL ─────────────────────────────────────────── -->
+    <main class="game-main" role="main">
+
+      <!-- Coluna Esquerda: Grid da Fazenda -->
+      <section class="farm-section" aria-label="Grid de cultivo">
+        <div class="section-header">
+          <h2 class="section-title">🚜 Sua Fazenda</h2>
+          <p class="section-hint">Clique num terreno vazio para plantar • Hover para ver detalhes</p>
+        </div>
+        <div class="farm-grid" id="farm-grid" role="grid" aria-label="Grade de 4 por 4 terrenos"></div>
+        <div class="farm-legend">
+          <span class="legend-item"><span class="legend-dot dot-empty"></span>Vazio</span>
+          <span class="legend-item"><span class="legend-dot dot-growing"></span>Crescendo</span>
+          <span class="legend-item"><span class="legend-dot dot-ready"></span>Pronto</span>
+          <span class="legend-item"><span class="legend-dot dot-poor"></span>Solo pobre</span>
+        </div>
+      </section>
+
+      <!-- Coluna Direita: Painel Lateral -->
+      <aside class="side-panel" aria-label="Painel lateral do jogo">
+
+        <!-- Abas de navegação -->
+        <nav class="tab-nav" role="tablist" aria-label="Painéis do jogo">
+          <button class="tab-btn active" role="tab" aria-selected="true"  aria-controls="panel-market"    onclick="switchTab('market')"    id="tab-market">🛒 Mercado</button>
+          <button class="tab-btn"        role="tab" aria-selected="false" aria-controls="panel-contracts"  onclick="switchTab('contracts')" id="tab-contracts">📋 Contratos</button>
+          <button class="tab-btn"        role="tab" aria-selected="false" aria-controls="panel-inventory"  onclick="switchTab('inventory')" id="tab-inventory">🎒 Inventário</button>
+          <button class="tab-btn"        role="tab" aria-selected="false" aria-controls="panel-almanac"    onclick="switchTab('almanac')"   id="tab-almanac">📖 Almanaque</button>
+        </nav>
+
+        <!-- ─ PAINEL: MERCADO ─────────────────────────────────────── -->
+        <div class="tab-panel active" id="panel-market" role="tabpanel" aria-labelledby="tab-market">
+          <!-- Loja de Sementes -->
+          <div class="panel-section">
+            <h3 class="panel-title">🌰 Comprar Sementes</h3>
+            <div id="shop-seeds" class="shop-list"></div>
+          </div>
+          <!-- Loja de Fertilizantes -->
+          <div class="panel-section">
+            <h3 class="panel-title">🧪 Fertilizantes no Inventário</h3>
+            <div id="fert-inventory" class="fert-inv-list"></div>
+          </div>
+          <!-- Venda de Colheitas -->
+          <div class="panel-section">
+            <h3 class="panel-title">💵 Vender Colheitas</h3>
+            <div id="sell-list" class="sell-list"></div>
+          </div>
+        </div>
+
+        <!-- ─ PAINEL: CONTRATOS ───────────────────────────────────── -->
+        <div class="tab-panel" id="panel-contracts" role="tabpanel" aria-labelledby="tab-contracts">
+          <div class="panel-section">
+            <h3 class="panel-title">📋 Contratos Disponíveis</h3>
+            <p class="panel-hint">Aceite pedidos e entregue no prazo para ganhar bônus extras.</p>
+            <div id="contract-list" class="contract-list"></div>
+          </div>
+          <div class="panel-section">
+            <h3 class="panel-title">✅ Contratos Ativos</h3>
+            <div id="active-contract-list" class="contract-list"></div>
+          </div>
+        </div>
+
+        <!-- ─ PAINEL: INVENTÁRIO ──────────────────────────────────── -->
+        <div class="tab-panel" id="panel-inventory" role="tabpanel" aria-labelledby="tab-inventory">
+          <div class="panel-section">
+            <h3 class="panel-title">🎒 Minhas Sementes</h3>
+            <div id="inv-seeds" class="inv-list"></div>
+          </div>
+          <div class="panel-section">
+            <h3 class="panel-title">🌾 Minhas Colheitas (Armazém)</h3>
+            <div id="inv-harvest" class="inv-list"></div>
+          </div>
+          <div class="panel-section">
+            <h3 class="panel-title">🧪 Meus Fertilizantes</h3>
+            <div id="inv-ferts" class="inv-list"></div>
+          </div>
+        </div>
+
+        <!-- ─ PAINEL: ALMANAQUE ───────────────────────────────────── -->
+        <div class="tab-panel" id="panel-almanac" role="tabpanel" aria-labelledby="tab-almanac">
+          <div class="panel-section">
+            <h3 class="panel-title">📖 Almanaque das Sementes</h3>
+            <div id="almanac-list" class="almanac-list"></div>
+          </div>
+          <div class="panel-section">
+            <h3 class="panel-title">📊 Estações e Bônus</h3>
+            <table class="almanac-table" aria-label="Tabela de bônus por estação">
+              <thead><tr><th>Condição</th><th>Efeito</th></tr></thead>
+              <tbody>
+                <tr><td>Estação ideal da planta</td><td class="positive">+30 % produção</td></tr>
+                <tr><td>Estação oposta da planta</td><td class="negative">−20 % produção</td></tr>
+                <tr><td>Estação neutra</td><td>Sem alteração</td></tr>
+                <tr><td>Solo saudável (≥ 75)</td><td class="positive">+10 % produção</td></tr>
+                <tr><td>Solo degradado (< 30)</td><td class="negative">−25 % produção</td></tr>
+                <tr><td>Rotação de Culturas</td><td class="positive">+5 pts solo/dia</td></tr>
+                <tr><td>Plantio Agressivo</td><td class="negative">−20 pts solo imediato</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </aside>
+    </main>
+
+    <!-- ── RODAPÉ: LOG DE EVENTOS ──────────────────────────────────── -->
+    <footer class="event-log-bar" role="log" aria-label="Registro de eventos">
+      <span class="log-label">📜 Diário</span>
+      <div id="event-log" class="event-log"></div>
+    </footer>
+
+  </div><!-- /#app -->
+
+  <script src="JAVA Script.js"></script>
+</body>
+</html>

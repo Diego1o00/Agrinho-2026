@@ -1,0 +1,731 @@
+/* =======================================================================
+   FAZENDA VERDE — style.css
+   Identidade visual: agronomia sustentável, paleta terra/natureza,
+   tipografia Playfair Display (display) + Inter (corpo)
+   ======================================================================= */
+
+/* ── 1. VARIÁVEIS DE DESIGN ─────────────────────────────────────────── */
+:root {
+  /* Paleta principal */
+  --col-soil-dark:   #2d1a0e;   /* terra escura */
+  --col-soil-mid:    #5a3a1a;   /* terra média */
+  --col-leaf-deep:   #1a4a2e;   /* verde floresta */
+  --col-leaf:        #2e7d52;   /* verde folha */
+  --col-leaf-light:  #4caf79;   /* verde claro */
+  --col-sprout:      #8cc63f;   /* broto/amarelo-verde */
+  --col-harvest:     #e8a838;   /* dourado colheita */
+  --col-sky:         #c8e6c9;   /* céu claro */
+  --col-parchment:   #f5f0e8;   /* pergaminho */
+  --col-cream:       #fdfaf4;   /* fundo principal */
+
+  /* Fertilizantes */
+  --col-fert-low:    #4a90d9;   /* azul */
+  --col-fert-mid:    #9b59b6;   /* roxo */
+  --col-fert-high:   #f1c40f;   /* dourado */
+
+  /* Semânticos */
+  --col-positive:    #27ae60;
+  --col-negative:    #e74c3c;
+  --col-warning:     #e67e22;
+  --col-info:        #2980b9;
+
+  /* Superfícies */
+  --bg-app:          #1c2e1c;
+  --bg-panel:        #243324;
+  --bg-card:         #2e4a2e;
+  --bg-card-hover:   #3a5a3a;
+  --bg-modal:        #f5f0e8;
+  --border-card:     rgba(255,255,255,0.08);
+
+  /* Texto */
+  --text-primary:    #f0ead8;
+  --text-secondary:  #a8c4a0;
+  --text-muted:      #7a9e7a;
+  --text-dark:       #2d1a0e;
+  --text-on-modal:   #2d1a0e;
+
+  /* Tipografia */
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body:    'Inter', system-ui, sans-serif;
+  --font-mono:    'JetBrains Mono', 'Courier New', monospace;
+
+  /* Espaçamentos */
+  --gap-xs: 4px;
+  --gap-sm: 8px;
+  --gap-md: 16px;
+  --gap-lg: 24px;
+  --gap-xl: 40px;
+
+  /* Raios */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* Sombras */
+  --shadow-card:  0 2px 12px rgba(0,0,0,0.35);
+  --shadow-modal: 0 8px 48px rgba(0,0,0,0.55);
+  --shadow-glow-green: 0 0 18px rgba(76,175,121,0.35);
+
+  /* Transições */
+  --transition: 0.18s ease;
+}
+
+/* ── 2. RESET E BASE ────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  font-size: 15px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg-app);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.55;
+}
+
+/* Foco visível para acessibilidade de teclado */
+:focus-visible {
+  outline: 2px solid var(--col-leaf-light);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Redução de movimento para usuários com preferência */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* ── 3. LAYOUT GERAL DO APP ─────────────────────────────────────────── */
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ── 4. CABEÇALHO ───────────────────────────────────────────────────── */
+.game-header {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-md);
+  padding: var(--gap-sm) var(--gap-lg);
+  background: linear-gradient(135deg, var(--col-soil-dark) 0%, #1e3a1e 100%);
+  border-bottom: 2px solid rgba(76,175,121,0.25);
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  flex-shrink: 0;
+}
+
+.logo-leaf {
+  font-size: 1.9rem;
+  filter: drop-shadow(0 0 8px rgba(76,175,121,0.6));
+}
+
+.game-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--col-leaf-light);
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+
+.header-stats {
+  display: flex;
+  gap: var(--gap-sm);
+  flex-wrap: wrap;
+  flex: 1;
+  justify-content: center;
+}
+
+.stat-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-md);
+  padding: 4px 14px;
+  min-width: 80px;
+}
+
+.stat-chip .stat-label { font-size: 0.68rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+.stat-chip strong      { font-size: 1rem; color: var(--col-harvest); font-family: var(--font-mono); }
+
+.season-chip strong    { color: var(--col-leaf-light); }
+
+.header-actions {
+  display: flex;
+  gap: var(--gap-sm);
+  flex-shrink: 0;
+}
+
+/* ── 5. BOTÕES ──────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn:active { transform: scale(0.97); }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--col-leaf) 0%, var(--col-leaf-light) 100%);
+  color: #fff;
+  box-shadow: 0 3px 12px rgba(46,125,82,0.4);
+}
+.btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, var(--col-leaf-light), var(--col-sprout)); box-shadow: var(--shadow-glow-green); }
+.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.2);
+  color: var(--text-secondary);
+}
+.btn-ghost:hover { background: rgba(255,255,255,0.08); color: var(--text-primary); }
+
+.btn-advance {
+  background: linear-gradient(135deg, var(--col-harvest) 0%, #f5a623 100%);
+  color: var(--col-soil-dark);
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 10px 22px;
+  box-shadow: 0 3px 14px rgba(232,168,56,0.4);
+}
+.btn-advance:hover { box-shadow: 0 4px 20px rgba(232,168,56,0.6); transform: translateY(-1px); }
+
+.btn-sm { padding: 6px 12px; font-size: 0.78rem; }
+
+.btn-sell   { background: linear-gradient(135deg,#27ae60,#2ecc71); color:#fff; font-size:0.78rem; padding:5px 12px; }
+.btn-buy    { background: linear-gradient(135deg,var(--col-info),#3498db); color:#fff; font-size:0.78rem; padding:5px 12px; }
+.btn-harvest{ background: linear-gradient(135deg,var(--col-harvest),#f5a623); color:var(--col-soil-dark); font-size:0.78rem; padding:5px 12px; font-weight:700;}
+.btn-fert   { background: linear-gradient(135deg,#9b59b6,#8e44ad); color:#fff; font-size:0.78rem; padding:5px 12px; }
+.btn-contract-accept { background: linear-gradient(135deg,var(--col-leaf),var(--col-leaf-light)); color:#fff; font-size:0.78rem; padding:5px 10px; }
+.btn-contract-deliver{ background: linear-gradient(135deg,var(--col-harvest),#e67e22); color:var(--col-soil-dark); font-size:0.78rem; padding:5px 10px; font-weight:700;}
+
+/* ── 6. MAIN LAYOUT ─────────────────────────────────────────────────── */
+.game-main {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: var(--gap-lg);
+  padding: var(--gap-lg);
+  flex: 1;
+  min-height: 0;
+}
+
+/* ── 7. SEÇÃO DA FAZENDA ────────────────────────────────────────────── */
+.farm-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-md);
+}
+
+.section-header { display: flex; flex-direction: column; gap: 2px; }
+.section-title  { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; color: var(--col-leaf-light); }
+.section-hint   { font-size: 0.78rem; color: var(--text-muted); }
+
+/* Grid 4×4 */
+.farm-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--gap-sm);
+  background: rgba(0,0,0,0.2);
+  border: 2px solid rgba(76,175,121,0.15);
+  border-radius: var(--radius-lg);
+  padding: var(--gap-md);
+}
+
+/* Célula individual do terreno */
+.farm-cell {
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-md);
+  background: #1e2e1e;
+  border: 2px solid rgba(255,255,255,0.07);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  position: relative;
+  transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+  overflow: hidden;
+  min-height: 80px;
+}
+
+.farm-cell:hover  { transform: scale(1.04); border-color: var(--col-leaf-light); box-shadow: var(--shadow-glow-green); z-index: 2; }
+.farm-cell:active { transform: scale(0.97); }
+
+/* Estados visuais das células */
+.farm-cell.empty        { background: linear-gradient(160deg, #1a2e1a, #16251a); }
+.farm-cell.growing      { background: linear-gradient(160deg, #1e3a1e, #243a24); border-color: rgba(76,175,121,0.3); }
+.farm-cell.ready        { background: linear-gradient(160deg, #2a4a1a, #3a5a20); border-color: var(--col-sprout); box-shadow: 0 0 14px rgba(140,198,63,0.35); animation: pulse-ready 2s ease-in-out infinite; }
+.farm-cell.dead         { background: linear-gradient(160deg, #2e1a0e, #3a1e0e); border-color: rgba(180,80,50,0.4); }
+
+@keyframes pulse-ready {
+  0%, 100% { box-shadow: 0 0 10px rgba(140,198,63,0.25); }
+  50%       { box-shadow: 0 0 22px rgba(140,198,63,0.55); }
+}
+
+/* Conteúdo interno da célula */
+.cell-emoji     { font-size: 1.8rem; line-height: 1; }
+.cell-crop-name { font-size: 0.6rem; color: var(--text-secondary); text-align: center; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.cell-days      { font-size: 0.62rem; color: var(--col-leaf-light); font-family: var(--font-mono); }
+.cell-status-badge {
+  position: absolute;
+  top: 4px; right: 4px;
+  font-size: 0.58rem;
+  background: rgba(0,0,0,0.5);
+  border-radius: var(--radius-pill);
+  padding: 1px 5px;
+  color: var(--text-secondary);
+}
+.cell-soil-bar {
+  position: absolute;
+  bottom: 0; left: 0;
+  height: 3px;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  transition: width 0.4s ease, background 0.4s ease;
+}
+
+.farm-cell .btn-harvest {
+  position: absolute;
+  bottom: 5px;
+  font-size: 0.65rem;
+  padding: 3px 8px;
+}
+
+/* Legenda */
+.farm-legend {
+  display: flex;
+  gap: var(--gap-md);
+  flex-wrap: wrap;
+}
+.legend-item  { display: flex; align-items: center; gap: 5px; font-size: 0.72rem; color: var(--text-muted); }
+.legend-dot   { width: 10px; height: 10px; border-radius: 50%; }
+.dot-empty    { background: #1e2e1e; border: 1px solid rgba(255,255,255,0.2); }
+.dot-growing  { background: #243a24; border: 1px solid rgba(76,175,121,0.3); }
+.dot-ready    { background: var(--col-sprout); }
+.dot-poor     { background: var(--col-negative); }
+
+/* ── 8. PAINEL LATERAL ──────────────────────────────────────────────── */
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-panel);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-card);
+  overflow: hidden;
+  max-height: calc(100vh - 120px);
+}
+
+/* Abas */
+.tab-nav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: rgba(0,0,0,0.25);
+  border-bottom: 1px solid var(--border-card);
+}
+.tab-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-family: var(--font-body);
+  padding: 10px 4px;
+  cursor: pointer;
+  transition: color var(--transition), background var(--transition);
+  border-bottom: 2px solid transparent;
+  text-align: center;
+  line-height: 1.3;
+}
+.tab-btn:hover  { color: var(--text-primary); background: rgba(255,255,255,0.05); }
+.tab-btn.active { color: var(--col-leaf-light); border-bottom-color: var(--col-leaf-light); background: rgba(76,175,121,0.08); }
+
+/* Painéis */
+.tab-panel          { display: none; flex-direction: column; overflow-y: auto; flex: 1; padding: var(--gap-md); gap: var(--gap-md); }
+.tab-panel.active   { display: flex; }
+
+.panel-section      { display: flex; flex-direction: column; gap: var(--gap-sm); }
+.panel-title        { font-size: 0.82rem; font-weight: 700; color: var(--col-harvest); text-transform: uppercase; letter-spacing: 0.5px; padding-bottom: 4px; border-bottom: 1px solid var(--border-card); }
+.panel-hint         { font-size: 0.72rem; color: var(--text-muted); }
+
+/* ── 9. ITENS DA LOJA DE SEMENTES ───────────────────────────────────── */
+.shop-list, .sell-list, .inv-list { display: flex; flex-direction: column; gap: var(--gap-sm); }
+
+.shop-item, .sell-item, .inv-item {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+  border: 1px solid var(--border-card);
+  transition: background var(--transition);
+}
+.shop-item:hover, .sell-item:hover { background: var(--bg-card-hover); }
+
+.item-emoji   { font-size: 1.4rem; flex-shrink: 0; }
+.item-info    { flex: 1; min-width: 0; }
+.item-name    { font-size: 0.82rem; font-weight: 600; color: var(--text-primary); }
+.item-meta    { font-size: 0.68rem; color: var(--text-secondary); }
+.item-price   { font-family: var(--font-mono); font-size: 0.82rem; color: var(--col-harvest); font-weight: 700; flex-shrink: 0; margin-right: var(--gap-sm); }
+
+/* ── 10. FERTILIZANTES NO INVENTÁRIO ────────────────────────────────── */
+.fert-inv-list { display: flex; gap: var(--gap-sm); flex-wrap: wrap; }
+.fert-inv-badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: var(--radius-pill);
+  padding: 4px 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid rgba(255,255,255,0.15);
+}
+.fert-inv-badge.low  { background: rgba(74,144,217,0.2); color: var(--col-fert-low); }
+.fert-inv-badge.mid  { background: rgba(155,89,182,0.2); color: var(--col-fert-mid); }
+.fert-inv-badge.high { background: rgba(241,196,15,0.2); color: var(--col-fert-high); }
+
+/* ── 11. CONTRATOS ──────────────────────────────────────────────────── */
+.contract-list { display: flex; flex-direction: column; gap: var(--gap-sm); }
+.contract-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  border: 1px solid var(--border-card);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.contract-card.active-contract { border-color: rgba(232,168,56,0.4); }
+.contract-card.expired-contract { opacity: 0.5; }
+.contract-top    { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--gap-sm); }
+.contract-crop   { font-size: 0.82rem; font-weight: 600; color: var(--text-primary); }
+.contract-reward { font-family: var(--font-mono); font-size: 0.82rem; color: var(--col-harvest); font-weight: 700; }
+.contract-meta   { font-size: 0.7rem; color: var(--text-secondary); }
+.contract-progress { height: 4px; background: rgba(255,255,255,0.1); border-radius: var(--radius-pill); overflow: hidden; }
+.contract-progress-fill { height: 100%; background: linear-gradient(90deg, var(--col-leaf), var(--col-leaf-light)); border-radius: var(--radius-pill); transition: width 0.4s ease; }
+.contract-actions { display: flex; gap: var(--gap-sm); justify-content: flex-end; }
+.contract-deadline { font-size: 0.68rem; color: var(--col-warning); }
+.contract-deadline.urgent { color: var(--col-negative); font-weight: 700; animation: blink 1.2s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+/* ── 12. ALMANAQUE ──────────────────────────────────────────────────── */
+.almanac-list   { display: flex; flex-direction: column; gap: var(--gap-sm); }
+.almanac-item {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  border: 1px solid var(--border-card);
+  display: flex;
+  gap: var(--gap-sm);
+  align-items: flex-start;
+}
+.almanac-emoji  { font-size: 1.6rem; flex-shrink: 0; }
+.almanac-info   { flex: 1; }
+.almanac-name   { font-size: 0.82rem; font-weight: 700; color: var(--text-primary); }
+.almanac-stats  { font-size: 0.68rem; color: var(--text-secondary); line-height: 1.7; }
+.almanac-season-badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 0.65rem;
+  font-weight: 700;
+  background: rgba(76,175,121,0.2);
+  color: var(--col-leaf-light);
+}
+
+.almanac-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+.almanac-table th { background: rgba(255,255,255,0.06); padding: 6px 10px; text-align: left; color: var(--text-muted); font-weight: 600; font-size: 0.68rem; text-transform: uppercase; }
+.almanac-table td { padding: 6px 10px; border-bottom: 1px solid var(--border-card); color: var(--text-secondary); }
+.almanac-table tr:last-child td { border-bottom: none; }
+.positive { color: var(--col-positive) !important; font-weight: 600; }
+.negative { color: var(--col-negative) !important; font-weight: 600; }
+
+/* ── 13. TOOLTIP DO TERRENO ─────────────────────────────────────────── */
+.cell-tooltip {
+  position: fixed;
+  z-index: 500;
+  background: rgba(15,25,15,0.97);
+  border: 1px solid rgba(76,175,121,0.4);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-size: 0.76rem;
+  color: var(--text-primary);
+  max-width: 200px;
+  pointer-events: none;
+  line-height: 1.7;
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(4px);
+}
+.cell-tooltip.hidden { display: none; }
+.tooltip-title  { font-weight: 700; color: var(--col-leaf-light); font-size: 0.82rem; margin-bottom: 4px; }
+.tooltip-row    { display: flex; justify-content: space-between; gap: 12px; }
+.tooltip-label  { color: var(--text-muted); }
+.tooltip-val    { color: var(--text-primary); font-family: var(--font-mono); }
+.tooltip-buff   { color: var(--col-positive); font-size: 0.7rem; }
+.tooltip-debuff { color: var(--col-negative); font-size: 0.7rem; }
+
+/* ── 14. OVERLAYS E MODAIS ──────────────────────────────────────────── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--gap-lg);
+  backdrop-filter: blur(3px);
+}
+.overlay.hidden { display: none; }
+
+.modal {
+  background: var(--bg-modal);
+  border-radius: var(--radius-lg);
+  padding: var(--gap-lg) var(--gap-xl);
+  max-width: 600px;
+  width: 100%;
+  color: var(--text-on-modal);
+  box-shadow: var(--shadow-modal);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-title    { font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; color: var(--col-soil-dark); margin-bottom: var(--gap-md); }
+.modal-subtitle { font-size: 0.88rem; color: var(--col-soil-mid); margin-bottom: var(--gap-md); font-weight: 600; }
+.modal-actions  { display: flex; gap: var(--gap-sm); justify-content: flex-end; margin-top: var(--gap-lg); }
+
+/* Modal de Plantio — grid de sementes */
+.seed-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: var(--gap-sm);
+  margin-bottom: var(--gap-md);
+  max-height: 240px;
+  overflow-y: auto;
+}
+.seed-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 6px;
+  border-radius: var(--radius-md);
+  border: 2px solid rgba(0,0,0,0.12);
+  background: var(--col-parchment);
+  cursor: pointer;
+  transition: border-color var(--transition), transform var(--transition);
+  text-align: center;
+}
+.seed-option:hover  { border-color: var(--col-leaf); transform: scale(1.03); }
+.seed-option.selected { border-color: var(--col-leaf); background: #e8f5e9; box-shadow: 0 0 0 2px rgba(46,125,82,0.3); }
+.seed-option.no-stock { opacity: 0.45; cursor: not-allowed; }
+.seed-emoji   { font-size: 1.8rem; }
+.seed-name    { font-size: 0.7rem; font-weight: 700; color: var(--col-soil-dark); }
+.seed-season  { font-size: 0.62rem; color: var(--col-leaf-deep); }
+.seed-days    { font-size: 0.62rem; color: var(--col-soil-mid); }
+.seed-stock   { font-size: 0.65rem; color: var(--col-soil-mid); font-family: var(--font-mono); }
+
+/* Método de plantio */
+.method-cards  { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-md); margin-bottom: var(--gap-md); }
+.method-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: var(--gap-md);
+  border-radius: var(--radius-md);
+  border: 2px solid rgba(0,0,0,0.12);
+  background: var(--col-parchment);
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition);
+  text-align: left;
+  font-family: var(--font-body);
+  color: var(--text-on-modal);
+}
+.method-card:hover { border-color: var(--col-leaf); background: #f0faf0; }
+.method-card[aria-pressed="true"] { border-color: var(--col-leaf); background: #e8f5e9; box-shadow: 0 0 0 2px rgba(46,125,82,0.25); }
+.method-icon  { font-size: 1.5rem; }
+.method-card strong { font-size: 0.88rem; color: var(--col-soil-dark); }
+.method-card p { font-size: 0.75rem; color: var(--col-soil-mid); line-height: 1.4; }
+.method-tag   { font-size: 0.65rem; font-weight: 700; padding: 2px 8px; border-radius: var(--radius-pill); }
+.method-tag.green { background: rgba(46,125,82,0.15); color: var(--col-leaf); }
+.method-tag.red   { background: rgba(231,76,60,0.15); color: var(--col-negative); }
+
+/* Modal Fertilizante */
+.fert-modal   { max-width: 480px; }
+.fert-cards   { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap-sm); margin-bottom: var(--gap-md); }
+.fert-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 14px 8px;
+  border-radius: var(--radius-md);
+  border: 2px solid rgba(0,0,0,0.12);
+  background: var(--col-parchment);
+  cursor: pointer;
+  transition: border-color var(--transition), transform var(--transition);
+  font-family: var(--font-body);
+  color: var(--text-on-modal);
+  text-align: center;
+}
+.fert-card:hover { transform: scale(1.04); }
+.fert-card.selected { box-shadow: 0 0 0 3px; }
+.fert-card.fert-low:hover,  .fert-card.fert-low.selected  { border-color: var(--col-fert-low); box-shadow: 0 0 0 2px var(--col-fert-low); }
+.fert-card.fert-mid:hover,  .fert-card.fert-mid.selected  { border-color: var(--col-fert-mid); box-shadow: 0 0 0 2px var(--col-fert-mid); }
+.fert-card.fert-high:hover, .fert-card.fert-high.selected { border-color: var(--col-fert-high); box-shadow: 0 0 0 2px var(--col-fert-high); }
+.fert-icon   { font-size: 1.6rem; }
+.fert-card strong { font-size: 0.78rem; color: var(--col-soil-dark); }
+.fert-card small  { font-size: 0.7rem; color: var(--col-leaf); font-weight: 700; }
+.fert-card p      { font-size: 0.68rem; color: var(--col-soil-mid); line-height: 1.4; }
+
+/* Modal de Colheita */
+.harvest-result-modal { max-width: 380px; text-align: center; }
+.harvest-anim { font-size: 4rem; margin-bottom: var(--gap-md); animation: bounce-in 0.5s cubic-bezier(0.36,0.07,0.19,0.97); }
+@keyframes bounce-in { 0%{transform:scale(0)} 60%{transform:scale(1.2)} 100%{transform:scale(1)} }
+.harvest-result-modal h2 { font-family: var(--font-display); font-size: 1.4rem; color: var(--col-soil-dark); margin-bottom: var(--gap-sm); }
+.harvest-result-modal p  { font-size: 0.88rem; color: var(--col-soil-mid); margin-bottom: var(--gap-lg); line-height: 1.6; }
+
+/* ── 15. TUTORIAL ───────────────────────────────────────────────────── */
+.tutorial-modal { max-width: 560px; }
+.tutorial-header {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-md);
+  margin-bottom: var(--gap-md);
+}
+.tutorial-icon  { font-size: 2.8rem; }
+.tutorial-header h2 { font-family: var(--font-display); font-size: 1.3rem; color: var(--col-soil-dark); }
+.tutorial-body  { font-size: 0.88rem; color: var(--col-soil-mid); line-height: 1.7; margin-bottom: var(--gap-md); }
+.tutorial-example {
+  background: #eef6ee;
+  border-left: 4px solid var(--col-leaf);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 0.8rem;
+  color: var(--col-leaf-deep);
+  line-height: 1.6;
+  margin-bottom: var(--gap-md);
+  min-height: 48px;
+}
+.tutorial-nav   { display: flex; align-items: center; justify-content: space-between; }
+.tutorial-counter { font-size: 0.78rem; color: var(--text-muted); font-family: var(--font-mono); }
+.tutorial-btns  { display: flex; gap: var(--gap-sm); }
+
+/* ── 16. LOG DE EVENTOS ─────────────────────────────────────────────── */
+.event-log-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-md);
+  background: rgba(0,0,0,0.3);
+  border-top: 1px solid var(--border-card);
+  padding: 6px var(--gap-lg);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.log-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+}
+.event-log {
+  display: flex;
+  gap: var(--gap-md);
+  overflow-x: auto;
+  flex: 1;
+  align-items: center;
+  scrollbar-width: none;
+}
+.event-log::-webkit-scrollbar { display: none; }
+.log-entry {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  padding: 2px 10px;
+  background: rgba(255,255,255,0.05);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-card);
+  flex-shrink: 0;
+}
+.log-entry.positive { color: var(--col-positive); border-color: rgba(39,174,96,0.3); background: rgba(39,174,96,0.08); }
+.log-entry.negative { color: var(--col-negative); border-color: rgba(231,76,60,0.3); background: rgba(231,76,60,0.08); }
+.log-entry.warning  { color: var(--col-warning); border-color: rgba(230,126,34,0.3); background: rgba(230,126,34,0.08); }
+.log-entry.info     { color: var(--col-info); border-color: rgba(41,128,185,0.3); background: rgba(41,128,185,0.08); }
+
+/* ── 17. INDICADORES ESTAÇÃO ────────────────────────────────────────── */
+.season-spring #stat-season { color: #a8e6cf; }
+.season-summer #stat-season { color: #f9ca24; }
+.season-autumn #stat-season { color: #e17055; }
+.season-winter #stat-season { color: #74b9ff; }
+
+/* ── 18. SCROLLBAR CUSTOMIZADA ──────────────────────────────────────── */
+.tab-panel::-webkit-scrollbar      { width: 4px; }
+.tab-panel::-webkit-scrollbar-track{ background: transparent; }
+.tab-panel::-webkit-scrollbar-thumb{ background: rgba(76,175,121,0.3); border-radius: 2px; }
+
+/* ── 19. RESPONSIVIDADE ─────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .game-main {
+    grid-template-columns: 1fr;
+    padding: var(--gap-md);
+  }
+  .side-panel {
+    max-height: 500px;
+  }
+  .game-header {
+    padding: var(--gap-sm) var(--gap-md);
+  }
+  .game-title { font-size: 1.2rem; }
+  .fert-cards { grid-template-columns: 1fr; }
+  .method-cards { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 560px) {
+  .farm-grid { gap: 4px; padding: var(--gap-sm); }
+  .farm-cell { min-height: 64px; }
+  .cell-emoji { font-size: 1.3rem; }
+  .modal { padding: var(--gap-md); }
+  .header-stats { gap: 4px; }
+  .stat-chip { min-width: 65px; padding: 3px 8px; }
+  .header-actions { width: 100%; justify-content: flex-end; }
+  .seed-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* ── 20. EMPTY STATE ────────────────────────────────────────────────── */
+.empty-state {
+  text-align: center;
+  padding: var(--gap-lg);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-style: italic;
+}
